@@ -4,18 +4,19 @@ import java.util.Scanner;
 
 public class filtreAntiSpam {
 
-    private String [] dict = new String [1000];
-
     public static void main(String[] args) throws FileNotFoundException {
-        charger_dictionnaire();
+        String[] dict = new String[1000];
+
+        charger_dictionnaire(dict);
     }
 
-    public static void charger_dictionnaire() throws FileNotFoundException {
+    public static void charger_dictionnaire(String[] _dict) throws FileNotFoundException {
         File dict_File = new File("dictionnaire1000en.txt");
         Scanner obj = new Scanner(dict_File);
-
+        int iterator = 0;
         while (obj.hasNextLine()) {
-            System.out.println(obj.nextLine());
+            _dict[iterator] = obj.nextLine();
+            iterator += 1;
         }
     }
 }
