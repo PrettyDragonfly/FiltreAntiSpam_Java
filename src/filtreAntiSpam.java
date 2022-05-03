@@ -25,11 +25,27 @@ public class filtreAntiSpam {
 
         charger_dictionnaire(dict);
 
-        for(int i=0; i<m_ham; i++) {
+        /**for(int i=0; i<m_ham; i++) {
             lire_message(ham_file_path + i +".txt", dict, occ_ham);
         }
         for(int i=0; i<m_spam; i++) {
             lire_message(spam_file_path + i +".txt", dict, occ_spam);
+        }**/
+
+        //test();
+
+        double[][] result;
+        result = apprentissage(dict, m_ham, m_spam);
+
+        /** Affichage des résultat de l'apprentissage **/
+        System.out.println("Affichage des probabilités pour les HAM");
+        for (int i=0; i<m_ham; i++){
+            System.out.println(result[0][i]*100+"%");
+        }
+
+        System.out.println("Affichage des probabilités pour les SPAM");
+        for (int i=0; i<m_spam; i++){
+            System.out.println(result[1][i]*100+"%");
         }
 
         System.out.println("Apprentissage fini");
@@ -54,10 +70,31 @@ public class filtreAntiSpam {
      *
      * @param FilePath : chemin du fichier à lire
      * @param dict : dictionnaire des mots connus
-     * @param occ : tableau d'occurences des mots du dictionnaire
      * @throws FileNotFoundException
+     * return occ : vecteur binaire représentant le message
      */
-    public static void lire_message(String FilePath, String[] dict, int[] occ) throws FileNotFoundException {
+    public static int[] lire_message(String FilePath, String[] dict) throws FileNotFoundException {
+        File file = new File(FilePath);
+        Scanner message = new Scanner(file);
+        String[] result;
+        int[] occ = new int[1000];
+        int indexOfElement;
+        while (message.hasNextLine()) {
+            result = message.nextLine().split(" ");
+            /** Pour chaque ligne on récupère chaque mot **/
+            for(int i=0; i<result.length; i++) {
+                /** On vérifie pour chaque mot si il est dans le dictionnaire **/
+                if (Arrays.asList(dict).contains(result[i].toUpperCase())) {
+                    /** Si il est dans le dictionnaire, on récupère son index et on ajoute un à son tableau d'occ **/
+                    indexOfElement = Arrays.asList(dict).indexOf(result[i].toUpperCase());
+                    occ[indexOfElement] = 1;
+                }
+            }
+        }
+        return occ;
+    }
+
+    public static void recupere_occurences(String FilePath, String[] dict, double[] occ) throws FileNotFoundException {
         File file = new File(FilePath);
         Scanner message = new Scanner(file);
         String[] result;
@@ -77,14 +114,63 @@ public class filtreAntiSpam {
     }
 
     /**
-     *
+     * Récupère les bj_spam et bj_ham pour chaque mot j du dictionnaire
+     */
+    public static double[][] apprentissage(String[] dict, int nb_ham, int nb_spam) throws FileNotFoundException {
+        System.out.println("Apprentissage en cours");
+
+        //Tableau pour savoir combien de ham contiennent chaque mot j
+        double[] occ_ham = new double[1000];
+
+        //Tableau pour savoir combien de spam contiennent chaque mot j
+        double[] occ_spam = new double[1000];
+
+        /** Base de HAM **/
+        for (int i = 0; i<nb_ham; i++) {
+            recupere_occurences("baseapp/ham/" + i +".txt", dict, occ_ham);
+        }
+
+        /** Base de SPAM **/
+        for (int i = 0; i<nb_ham; i++) {
+            recupere_occurences("baseapp/spam/" + i +".txt", dict, occ_spam);
+        }
+
+        /** Calcul des probabilités **/
+        //Tableaux pour stocker les probas pour chaque mot j du dictionnaire
+        double[] prob_ham = new double[1000];
+        double[] prob_spam = new double[1000];
+
+        for(int i = 0; i<nb_ham; i++) {
+            prob_ham[i] = occ_ham[i]/nb_ham;
+        }
+
+        for(int i = 0; i<nb_spam; i++) {
+            prob_spam[i] = occ_spam[i]/nb_spam;
+        }
+
+        double[][] result = new double [2][1000];
+        result[0] = prob_ham;
+        result[1] = prob_spam;
+        return result;
+    }
+
+    /**
+     * Étiquète un fichier spam ou ham
      * @param FilePath : chemin du fichier à étiquetter
      * @param dict : dictionnaire des mots connus
      * @param ham_occ : tableau d'occurences des mots connus dans des mails de type ham
      * @param spam_occ : tableau d'occurences des mots connus dans des mails de type spam
      * @param spam : le fichier est un mail de catégorie spam ou non (ham)
+     * @throws FileNotFoundException
      */
-    public static void test(String FilePath, String[] dict, int[] ham_occ, int[] spam_occ, boolean spam) {
+    public static void test(String FilePath, String[] dict, int[] ham_occ, int[] spam_occ, boolean spam) throws FileNotFoundException {
+        /**File file = new File(FilePath);
+        Scanner message_test = new Scanner(file);**/
+
+        //On lit le message et on récupère le vecteur binaire qui le représente
+        int[] occ = new int[1000];
+        occ = lire_message(FilePath, dict);
+
 
     }
 }
