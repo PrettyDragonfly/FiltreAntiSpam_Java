@@ -99,6 +99,13 @@ public class filtreAntiSpam {
         Scanner message = new Scanner(file);
         String[] result;
         int indexOfElement;
+
+        /** Empêcher un fichier de compter pour plusieurs dans les occurences **/
+        boolean[] rencontre = new boolean[1000];
+        for (int i=0; i<1000; i++) {
+            rencontre[i] = false;
+        }
+
         while (message.hasNextLine()) {
             result = message.nextLine().split(" ");
             /** Pour chaque ligne on récupère chaque mot **/
@@ -107,7 +114,11 @@ public class filtreAntiSpam {
                 if (Arrays.asList(dict).contains(result[i].toUpperCase())) {
                     /** Si il est dans le dictionnaire, on récupère son index et on ajoute un à son tableau d'occ **/
                     indexOfElement = Arrays.asList(dict).indexOf(result[i].toUpperCase());
-                    occ[indexOfElement] += 1;
+                    /** Il faut empêcher un même fichier d'écrire plusieurs fois ici **/
+                    if (!rencontre[indexOfElement]) {
+                        occ[indexOfElement] += 1;
+                        rencontre[indexOfElement] = true;
+                    }
                 }
             }
         }
@@ -135,18 +146,21 @@ public class filtreAntiSpam {
             recupere_occurences("baseapp/spam/" + i +".txt", dict, occ_spam);
         }
 
-        /** Calcul des probabilités **/
+        /** Calcul des probabilités par les fréquences**/
         //Tableaux pour stocker les probas pour chaque mot j du dictionnaire
         double[] prob_ham = new double[1000];
         double[] prob_spam = new double[1000];
 
         for(int i = 0; i<nb_ham; i++) {
-            prob_ham[i] = occ_ham[i]/nb_ham;
+            prob_ham[i] = (occ_ham[i]+1)/(nb_ham+2);
         }
 
         for(int i = 0; i<nb_spam; i++) {
-            prob_spam[i] = occ_spam[i]/nb_spam;
+            prob_spam[i] = (occ_spam[i]+1)/(nb_spam+2);
         }
+
+        /** Calcul des probabilités à priori **/
+
 
         double[][] result = new double [2][1000];
         result[0] = prob_ham;
