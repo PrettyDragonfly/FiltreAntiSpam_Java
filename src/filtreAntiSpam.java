@@ -160,7 +160,12 @@ public class filtreAntiSpam {
         }
 
         /** Calcul des probabilités à priori **/
+        double PY_spam = (double)nb_spam/(double)(nb_spam+nb_ham);
+        double PY_ham = 1-PY_spam;
 
+        System.out.println("Probabilités à priori :");
+        System.out.println("P(Y=SPAM) = "+PY_spam);
+        System.out.println("P(Y=HAM) = "+PY_ham);
 
         double[][] result = new double [2][1000];
         result[0] = prob_ham;
