@@ -32,12 +32,18 @@ public class filtreAntiSpam {
             lire_message(spam_file_path + i +".txt", dict, occ_spam);
         }**/
 
-        //test();
-
         double[][] result;
+        /**
+         * result[0] : prob_ham
+         * result[1] : prob_spam
+         * result[2] : occ_ham
+         * result[3] : occ_spam
+         */
         result = apprentissage(dict, m_ham, m_spam);
 
         /** Affichage des résultat de l'apprentissage **/
+
+        /**
         System.out.println("Affichage des probabilités pour les HAM");
         for (int i=0; i<m_ham; i++){
             System.out.println(result[0][i]*100+"%");
@@ -47,8 +53,15 @@ public class filtreAntiSpam {
         for (int i=0; i<m_spam; i++){
             System.out.println(result[1][i]*100+"%");
         }
+        **/
 
         System.out.println("Apprentissage fini");
+
+        /** TEST **/
+        System.out.println("TESTS");
+        for (int i = 0; i<m_test_ham; i++) {
+            test(ham_file_path + i +".txt", dict, result[2], result[3], false, 1/m_test_ham);
+        }
     }
 
     /**
@@ -61,8 +74,12 @@ public class filtreAntiSpam {
         Scanner obj = new Scanner(dict_File);
         int iterator = 0;
         while (obj.hasNextLine()) {
-            _dict[iterator] = obj.nextLine();
-            iterator += 1;
+            String temp = obj.nextLine();
+            /** Exclusion des mots de moins de 3 lettres **/
+            if (temp.length()>=3) {
+                _dict[iterator] = temp;
+                iterator += 1;
+            }
         }
     }
 
@@ -71,7 +88,7 @@ public class filtreAntiSpam {
      * @param FilePath : chemin du fichier à lire
      * @param dict : dictionnaire des mots connus
      * @throws FileNotFoundException
-     * return occ : vecteur binaire représentant le message
+     * @return occ : vecteur binaire représentant le message
      */
     public static int[] lire_message(String FilePath, String[] dict) throws FileNotFoundException {
         File file = new File(FilePath);
@@ -146,7 +163,7 @@ public class filtreAntiSpam {
             recupere_occurences("baseapp/spam/" + i +".txt", dict, occ_spam);
         }
 
-        /** Calcul des probabilités par les fréquences**/
+        /** CALCUL DES PROBABILITÉS PAR LES FRÉQUENCES **/
         //Tableaux pour stocker les probas pour chaque mot j du dictionnaire
         double[] prob_ham = new double[1000];
         double[] prob_spam = new double[1000];
@@ -158,18 +175,22 @@ public class filtreAntiSpam {
         for(int i = 0; i<nb_spam; i++) {
             prob_spam[i] = (occ_spam[i]+1)/(nb_spam+2);
         }
+        /***********************************************/
 
-        /** Calcul des probabilités à priori **/
+        /** CALCUL DES PROBABILITÉS À PRIORI **/
         double PY_spam = (double)nb_spam/(double)(nb_spam+nb_ham);
         double PY_ham = 1-PY_spam;
 
         System.out.println("Probabilités à priori :");
         System.out.println("P(Y=SPAM) = "+PY_spam);
         System.out.println("P(Y=HAM) = "+PY_ham);
+        /*************************************/
 
-        double[][] result = new double [2][1000];
+        double[][] result = new double [4][1000];
         result[0] = prob_ham;
         result[1] = prob_spam;
+        result[2] = occ_ham;
+        result[3] = occ_spam;
         return result;
     }
 
@@ -180,15 +201,19 @@ public class filtreAntiSpam {
      * @param ham_occ : tableau d'occurences des mots connus dans des mails de type ham
      * @param spam_occ : tableau d'occurences des mots connus dans des mails de type spam
      * @param spam : le fichier est un mail de catégorie spam ou non (ham)
+     * @param P_Xx : probabilité P(X=x)
      * @throws FileNotFoundException
      */
-    public static void test(String FilePath, String[] dict, int[] ham_occ, int[] spam_occ, boolean spam) throws FileNotFoundException {
-        /**File file = new File(FilePath);
-        Scanner message_test = new Scanner(file);**/
+    public static void test(String FilePath, String[] dict, double[] ham_occ, double[] spam_occ, boolean spam, double P_Xx) throws FileNotFoundException {
+        File file = new File(FilePath);
+        Scanner message_test = new Scanner(file);
 
-        //On lit le message et on récupère le vecteur binaire qui le représente
+        /** On lit le message et on récupère le vecteur binaire qui le représente **/
         int[] occ = new int[1000];
         occ = lire_message(FilePath, dict);
+
+        double PY_spam_x = 0;
+        double PY_ham_x = 0;
 
 
     }
